@@ -1,0 +1,365 @@
+{
+ "rule": "spoken_math",
+ "cases": [
+  {
+   "input": "Compara 3/4 y 5/8.",
+   "language": "es-US",
+   "expected": "Compara 3 cuartos y 5 octavos."
+  },
+  {
+   "input": "1/2 de la pizza",
+   "language": "es-ES",
+   "expected": "un medio de la pizza"
+  },
+  {
+   "input": "Compare 1/3 e 7/12.",
+   "language": "pt-BR",
+   "expected": "Compare um terço e 7 12 avos."
+  },
+  {
+   "input": "Compare 3/4 et 1/2.",
+   "language": "fr-FR",
+   "expected": "Compare 3 quarts et un demi."
+  },
+  {
+   "input": "Confronta 2/3 e 5/6.",
+   "language": "it-IT",
+   "expected": "Confronta 2 terzi e 5 sesti."
+  },
+  {
+   "input": "Vergleiche 3/8 und 1/2.",
+   "language": "de-DE",
+   "expected": "Vergleiche 3 Achtel und ein halb."
+  },
+  {
+   "input": "Vergelijk 3/4 en 2/3.",
+   "language": "nl-NL",
+   "expected": "Vergelijk 3 vierde en 2 derde."
+  },
+  {
+   "input": "Porównaj 1/2, 3/4 i 5/8.",
+   "language": "pl-PL",
+   "expected": "Porównaj jedna druga, trzy czwarte i 5 ósmych."
+  },
+  {
+   "input": "Сравните 1/2, 2/3 и 5/8.",
+   "language": "ru-RU",
+   "expected": "Сравните одна вторая, две третьих и 5 восьмых."
+  },
+  {
+   "input": "3/4 और 5/8",
+   "language": "hi-IN",
+   "expected": "3 बटा 4 और 5 बटा 8"
+  },
+  {
+   "input": "Bandingkan 3/4 dan 5/8.",
+   "language": "id-ID",
+   "expected": "Bandingkan 3 per 4 dan 5 per 8."
+  },
+  {
+   "input": "3/4와 5/8을 비교해 보세요.",
+   "language": "ko-KR",
+   "expected": "4분의 3과 8분의 5를 비교해 보세요."
+  },
+  {
+   "input": "3/4と5/8を比べましょう。",
+   "language": "ja-JP",
+   "expected": "4分の3と8分の5を比べましょう。"
+  },
+  {
+   "input": "比较 3/4 和 5/8。",
+   "language": "zh-CN",
+   "expected": "比较 四分之三 和 八分之五。"
+  },
+  {
+   "input": "比較 3/4 和 5/8。",
+   "language": "zh-TW",
+   "expected": "比較 四分之三 和 八分之五。"
+  },
+  {
+   "input": "2 1/2 tazas",
+   "language": "es-US",
+   "expected": "2 y un medio tazas"
+  },
+  {
+   "input": "2 3/4",
+   "language": "ko-KR",
+   "expected": "2와 4분의 3"
+  },
+  {
+   "input": "3 1/4",
+   "language": "ko-KR",
+   "expected": "3과 4분의 1"
+  },
+  {
+   "input": "2 1/2",
+   "language": "zh-CN",
+   "expected": "二又二分之一"
+  },
+  {
+   "input": "2 3/4 컵",
+   "language": "ja-JP",
+   "expected": "2と4分の3 컵"
+  },
+  {
+   "input": "3/4 > 5/8",
+   "language": "es-US",
+   "expected": "3 cuartos es mayor que 5 octavos"
+  },
+  {
+   "input": "3 × 4 = 12",
+   "language": "de-DE",
+   "expected": "3 mal 4 ist gleich 12"
+  },
+  {
+   "input": "7 − 2 = 5",
+   "language": "fr-FR",
+   "expected": "7 moins 2 égale 5"
+  },
+  {
+   "input": "3/8 < 1/2",
+   "language": "ko-KR",
+   "expected": "8분의 3은 2분의 1보다 작습니다"
+  },
+  {
+   "input": "3 + 4 = 7",
+   "language": "ko-KR",
+   "expected": "3 더하기 4는 7"
+  },
+  {
+   "input": "3/4 > 5/8",
+   "language": "ja-JP",
+   "expected": "4分の3は8分の5より大きい"
+  },
+  {
+   "input": "3 + 4 = 7",
+   "language": "ja-JP",
+   "expected": "3 たす 4 は 7"
+  },
+  {
+   "input": "3/4 > 5/8",
+   "language": "zh-CN",
+   "expected": "四分之三 大于 八分之五"
+  },
+  {
+   "input": "3/8 < 1/2",
+   "language": "hi-IN",
+   "expected": "3 बटा 8, 1 बटा 2 से छोटा है"
+  },
+  {
+   "input": "1/2 < 3/4",
+   "language": "pl-PL",
+   "expected": "jedna druga to mniej niż trzy czwarte"
+  },
+  {
+   "input": "3/4 ≥ 1/2",
+   "language": "pl-PL",
+   "expected": "trzy czwarte to nie mniej niż jedna druga"
+  },
+  {
+   "input": "2/3 > 5/8",
+   "language": "ru-RU",
+   "expected": "две третьих больше, чем 5 восьмых"
+  },
+  {
+   "input": "2/3 = 4/6",
+   "language": "ru-RU",
+   "expected": "две третьих — это 4 шестых"
+  },
+  {
+   "input": "3 + 4 = 7",
+   "language": "ru-RU",
+   "expected": "3 плюс 4 равно 7"
+  },
+  {
+   "input": "3/4 > 1/2",
+   "language": "fr-FR",
+   "expected": "3 quarts est plus grand qu'un demi"
+  },
+  {
+   "input": "3/4 > 5/8",
+   "language": "fr-FR",
+   "expected": "3 quarts est plus grand que 5 huitièmes"
+  },
+  {
+   "input": "1 1/2 et 2 1/3",
+   "language": "fr-FR",
+   "expected": "1 et demi et 2 et un tiers"
+  },
+  {
+   "input": "2 1/2 e 1 1/4",
+   "language": "it-IT",
+   "expected": "2 e mezzo e 1 e un quarto"
+  },
+  {
+   "input": "1 1/2 e 2 3/4",
+   "language": "pt-BR",
+   "expected": "1 inteiro e um meio e 2 inteiros e 3 quartos"
+  },
+  {
+   "input": "1/1000",
+   "language": "pt-BR",
+   "expected": "um milésimo"
+  },
+  {
+   "input": "1 1/2 и 2 3/4",
+   "language": "ru-RU",
+   "expected": "1 целая и одна вторая и 2 целых и 3 четвёртых"
+  },
+  {
+   "input": "2 1/2",
+   "language": "hi-IN",
+   "expected": "2 पूर्णांक 1 बटा 2"
+  },
+  {
+   "input": "1/13 und 5/24",
+   "language": "de-DE",
+   "expected": "ein Dreizehntel und 5 Vierundzwanzigstel"
+  },
+  {
+   "input": "1/101",
+   "language": "de-DE",
+   "expected": "1 durch 101"
+  },
+  {
+   "input": "3/2, 1/13, 5/22, 7/20",
+   "language": "nl-NL",
+   "expected": "3 halven, een dertiende, 5 tweeëntwintigste, 7 twintigste"
+  },
+  {
+   "input": "3/20, 7/50, 1/1000",
+   "language": "pl-PL",
+   "expected": "trzy dwudzieste, 7 pięćdziesiątych, jedna tysięczna"
+  },
+  {
+   "input": "1/2 = 2/4",
+   "language": "pl-PL",
+   "expected": "jedna druga to dwie czwarte"
+  },
+  {
+   "input": "3 + 4 = 7",
+   "language": "pl-PL",
+   "expected": "3 plus 4 równa się 7"
+  },
+  {
+   "input": "6 ÷ 2 = 3, 3 + 2 − 1 × 4",
+   "language": "id-ID",
+   "expected": "6 dibagi 2 sama dengan 3, 3 ditambah 2 dikurangi 1 dikali 4"
+  },
+  {
+   "input": "11/12, 7/100",
+   "language": "zh-CN",
+   "expected": "十二分之十一, 一百分之七"
+  },
+  {
+   "input": "3/8 과 1/2 를 비교하면 3/8 < 1/2 입니다.",
+   "language": "ko-KR",
+   "expected": "8분의 3과 2분의 1을 비교하면 8분의 3은 2분의 1보다 작습니다."
+  },
+  {
+   "input": "2분의 1 컵",
+   "language": "ko-KR",
+   "expected": "2분의 1 컵"
+  },
+  {
+   "input": "Entrega el 10/26/2026.",
+   "language": "es-US",
+   "expected": "Entrega el 10/26/2026."
+  },
+  {
+   "input": "turn-and-talk 3 - 4",
+   "language": "de-DE",
+   "expected": "turn-and-talk 3 minus 4"
+  },
+  {
+   "input": "Compare 3/4.",
+   "language": "en-US",
+   "expected": "Compare 3/4."
+  },
+  {
+   "input": "قارن ٣/٤ و 1/2",
+   "language": "ar-SA",
+   "expected": "قارن 3 على 4 و نصف"
+  },
+  {
+   "input": "3/4 < 7/8",
+   "language": "vi-VN",
+   "expected": "3 phần 4 bé hơn 7 phần 8"
+  },
+  {
+   "input": "1/2 at 2 1/2",
+   "language": "fil-PH",
+   "expected": "kalahati at 2 at kalahati"
+  },
+  {
+   "input": "3/4 + 1/4 = 1",
+   "language": "tr-TR",
+   "expected": "3 bölü 4 artı 1 bölü 4 eşittir 1"
+  },
+  {
+   "input": "3/4 > 1/2",
+   "language": "he-IL",
+   "expected": "3 חלקי 4 גדול מ 1 חלקי 2"
+  },
+  {
+   "input": "1/3 = 2/6",
+   "language": "th-TH",
+   "expected": "1 ส่วน 3 เท่ากับ 2 ส่วน 6"
+  },
+  {
+   "input": "3/4",
+   "language": "ur-PK",
+   "expected": "3 بٹا 4"
+  },
+  {
+   "input": "2 ৩/৪",
+   "language": "bn-BD",
+   "expected": "2 পূর্ণ 4 ভাগের 3"
+  },
+  {
+   "input": "1/2 و 3/4 و 5/7",
+   "language": "fa-IR",
+   "expected": "یک دوم و 3 چهارم و 5 هفتم"
+  },
+  {
+   "input": "3/4",
+   "language": "ta-IN",
+   "expected": "4இல் 3"
+  },
+  {
+   "input": "1/2 na 3/5",
+   "language": "sw-KE",
+   "expected": "nusu na sehemu 3 kati ya 5"
+  },
+  {
+   "input": "¿Es 3/4 > 5/8?",
+   "language": "es-US",
+   "expected": "¿Es 3 cuartos mayor que 5 octavos?"
+  },
+  {
+   "input": "больше 1/2 и меньше 2/3",
+   "language": "ru-RU",
+   "expected": "больше одной второй и меньше двух третьих"
+  },
+  {
+   "input": "12/5 i 22/5",
+   "language": "pl-PL",
+   "expected": "12 piątych i 22 piąte"
+  },
+  {
+   "input": "5/9를 보세요",
+   "language": "ko-KR",
+   "expected": "9분의 5를 보세요"
+  },
+  {
+   "input": "1/2 <= 3/4",
+   "language": "ja-JP",
+   "expected": "2分の1は4分の3以下"
+  },
+  {
+   "input": "3/0 y 4/1",
+   "language": "es-MX",
+   "expected": "3/0 y 4 sobre 1"
+  }
+ ]
+}

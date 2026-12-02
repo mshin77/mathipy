@@ -1,0 +1,150 @@
+{
+ "rule": "written_math",
+ "cases": [
+  {
+   "input": "three fourths",
+   "part": "spoken_fraction",
+   "expected": "3/4"
+  },
+  {
+   "input": "3 fourths",
+   "part": "spoken_fraction",
+   "expected": "3/4"
+  },
+  {
+   "input": "one-half",
+   "part": "spoken_fraction",
+   "expected": "1/2"
+  },
+  {
+   "input": "a quarter",
+   "part": "spoken_fraction",
+   "expected": "1/4"
+  },
+  {
+   "input": "two thirds of the bar",
+   "part": "spoken_fraction",
+   "expected": "2/3 of the bar"
+  },
+  {
+   "input": "five eighths and seven eighths",
+   "part": "spoken_fraction",
+   "expected": "5/8 and 7/8"
+  },
+  {
+   "input": "3 over 4",
+   "part": "spoken_fraction",
+   "expected": "3/4"
+  },
+  {
+   "input": "seven over twelve",
+   "part": "spoken_fraction",
+   "expected": "7/12"
+  },
+  {
+   "input": "two and 1/2",
+   "part": "spoken_fraction",
+   "expected": "2 1/2"
+  },
+  {
+   "input": "3 and 3/4 cups",
+   "part": "spoken_fraction",
+   "expected": "3 3/4 cups"
+  },
+  {
+   "input": "I think three fourths is bigger than two thirds",
+   "part": "spoken_fraction",
+   "expected": "I think 3/4 is bigger than 2/3"
+  },
+  {
+   "input": "四分之三",
+   "part": "cjk_fraction",
+   "expected": "3/4"
+  },
+  {
+   "input": "三分之二大",
+   "part": "cjk_fraction",
+   "expected": "2/3大"
+  },
+  {
+   "input": "十二分之五",
+   "part": "cjk_fraction",
+   "expected": "5/12"
+  },
+  {
+   "input": "两分之一",
+   "part": "cjk_fraction",
+   "expected": "1/2"
+  },
+  {
+   "input": "三分の二です",
+   "part": "cjk_fraction",
+   "expected": "2/3です"
+  },
+  {
+   "input": "4분의 3",
+   "part": "cjk_fraction",
+   "expected": "3/4"
+  },
+  {
+   "input": "8분의 5가 더 커요",
+   "part": "cjk_fraction",
+   "expected": "5/8가 더 커요"
+  },
+  {
+   "input": "100分之25",
+   "part": "cjk_fraction",
+   "expected": "25/100"
+  },
+  {
+   "input": "Each prism is 60 units3.",
+   "part": "unit_power",
+   "expected": "Each prism is 60 units³."
+  },
+  {
+   "input": "Area of base (cm2)",
+   "part": "unit_power",
+   "expected": "Area of base (cm²)"
+  },
+  {
+   "input": "The room is 12 m2.",
+   "part": "unit_power",
+   "expected": "The room is 12 m²."
+  },
+  {
+   "input": "Factors of 𝟏𝟎𝟎",
+   "part": "math_font",
+   "expected": "Factors of 100"
+  },
+  {
+   "input": "units 3 tall",
+   "part": "spoken_fraction",
+   "expected": "units 3 tall"
+  },
+  {
+   "input": "mm3 and km2",
+   "part": "unit_power",
+   "expected": "mm³ and km²"
+  },
+  {
+   "input": "one half of 1/2",
+   "part": "spoken_fraction",
+   "expected": "1/2 of 1/2"
+  },
+  {
+   "input": "twelve twelfths",
+   "part": "spoken_fraction",
+   "expected": "12/12"
+  },
+  {
+   "input": "the 2nd half",
+   "part": "spoken_fraction",
+   "expected": "the 2nd half"
+  },
+  {
+   "input": "Room 3 over there",
+   "part": "spoken_fraction",
+   "expected": "Room 3 over there"
+  }
+ ]
+}

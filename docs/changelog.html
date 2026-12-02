@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="./" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta content="Changes in each mathipy release." name="description" />
+
+    <title>Changelog &#8212; mathipy</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="_static/styles/theme.css" rel="stylesheet" />
+<link href="_static/styles/pydata-sphinx-theme.css" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css" />
+    <link rel="stylesheet" type="text/css" href="_static/custom.css" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="_static/scripts/fontawesome.js"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="_static/scripts/bootstrap.js" />
+<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js" />
+
+    <script src="_static/documentation_options.js"></script>
+    <script src="_static/doctools.js"></script>
+    <script src="_static/sphinx_highlight.js"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'changelog';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="canonical" href="https://mshin77.github.io/mathipy/changelog.html" />
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Support" href="support.html" />
+    <link rel="prev" title="API Reference" href="api.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+  
+    
+    <script src="_static/searchtools.js"></script>
+    <script src="_static/language_data.js"></script>
+    <script src="searchindex.js"></script>
+  
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="_static/logo.svg" class="logo__image only-light" alt="mathipy - Home"/>
+    <img src="_static/logo.svg" class="logo__image only-dark pst-js-only" alt="mathipy - Home"/>
+  
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="getting-started.html">
+    Getting Started
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="vignettes/item-analysis.html">
+    Analyzing Math Items
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="api.html">
+    API Reference
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="#" aria-current="page">
+    Changelog
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="support.html">
+    Support
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/mshin77/mathipy" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="getting-started.html">
+    Getting Started
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="vignettes/item-analysis.html">
+    Analyzing Math Items
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="api.html">
+    API Reference
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="#" aria-current="page">
+    Changelog
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="support.html">
+    Support
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/mshin77/mathipy" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="Section Navigation">
+  <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
+  <div class="bd-toc-item navbar-nav"></div>
+</nav></div>
+        <div class="sidebar-primary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#mathipy-0-4-18">mathipy 0.4.18</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#mathipy-0-4-17">mathipy 0.4.17</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#mathipy-0-4-16">mathipy 0.4.16</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#mathipy-0-4-15">mathipy 0.4.15</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#mathipy-0-4-14">mathipy 0.4.14</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#mathipy-0-4-13">mathipy 0.4.13</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#mathipy-0-4-12">mathipy 0.4.12</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#mathipy-0-4-11">mathipy 0.4.11</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#mathipy-0-4-10">mathipy 0.4.10</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#mathipy-0-4-9">mathipy 0.4.9</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#mathipy-0-4-8">mathipy 0.4.8</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#mathipy-0-4-7">mathipy 0.4.7</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#mathipy-0-4-6">mathipy 0.4.6</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#mathipy-0-4-5">mathipy 0.4.5</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#mathipy-0-4-4">mathipy 0.4.4</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#mathipy-0-4-3">mathipy 0.4.3</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#mathipy-0-4-2">mathipy 0.4.2</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#mathipy-0-4-1">mathipy 0.4.1</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#mathipy-0-4-0">mathipy 0.4.0</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#mathipy-0-3-0">mathipy 0.3.0</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#mathipy-0-2-0">mathipy 0.2.0</a></li>
+</ul>
+  </nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Changelog</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="changelog">
+<h1>Changelog<a class="headerlink" href="#changelog" title="Link to this heading"></a></h1>
+<section id="mathipy-0-4-18">
+<h2>mathipy 0.4.18<a class="headerlink" href="#mathipy-0-4-18" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Adds written and spoken math for fractions, mixed numbers, units, and operators in 22 languages.</p></li>
+<li><p>Exports the visual codebook and rule test cases as JSON for apps.</p></li>
+</ul>
+</section>
+<section id="mathipy-0-4-17">
+<h2>mathipy 0.4.17<a class="headerlink" href="#mathipy-0-4-17" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Fixes transcript, Word, and OCR reading.</p></li>
+<li><p>Fixes math notation and text-feature counts.</p></li>
+<li><p>Seeds each classifier vote separately and flattens transparent images.</p></li>
+</ul>
+</section>
+<section id="mathipy-0-4-16">
+<h2>mathipy 0.4.16<a class="headerlink" href="#mathipy-0-4-16" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Masks names, dates, and IDs that de-identification missed, without masking common words.</p></li>
+<li><p>Reads negative numbers, LaTeX fractions, answer choices, captions, and units correctly.</p></li>
+<li><p>Reads transparent and 16-bit images, and reports undefined rater agreement as NaN.</p></li>
+</ul>
+</section>
+<section id="mathipy-0-4-15">
+<h2>mathipy 0.4.15<a class="headerlink" href="#mathipy-0-4-15" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Makes visual classification reproducible across runs.</p></li>
+<li><p>Renames a visual function label.</p></li>
+</ul>
+</section>
+<section id="mathipy-0-4-14">
+<h2>mathipy 0.4.14<a class="headerlink" href="#mathipy-0-4-14" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Sharpens visual type and function definitions against CCSSM.</p></li>
+<li><p>Corrects linguistic counts and uses US English spelling.</p></li>
+</ul>
+</section>
+<section id="mathipy-0-4-13">
+<h2>mathipy 0.4.13<a class="headerlink" href="#mathipy-0-4-13" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Maps visual types to CCSSM representations.</p></li>
+<li><p>Classifies an image by its position in the item.</p></li>
+<li><p>Fixes text-feature counts, including answer labels read as variables.</p></li>
+</ul>
+</section>
+<section id="mathipy-0-4-12">
+<h2>mathipy 0.4.12<a class="headerlink" href="#mathipy-0-4-12" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Quotes the item text between markers so a provider that declines assessment
+questions still classifies the figure.</p></li>
+<li><p>Keeps the item when a vote is refused.</p></li>
+</ul>
+</section>
+<section id="mathipy-0-4-11">
+<h2>mathipy 0.4.11<a class="headerlink" href="#mathipy-0-4-11" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Reads the item text only to name marks the image already shows.</p></li>
+<li><p>Names the returned type after the feature it becomes.</p></li>
+</ul>
+</section>
+<section id="mathipy-0-4-10">
+<h2>mathipy 0.4.10<a class="headerlink" href="#mathipy-0-4-10" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Names the visual type from the item text as well as the figure, never from the topic.</p></li>
+</ul>
+</section>
+<section id="mathipy-0-4-9">
+<h2>mathipy 0.4.9<a class="headerlink" href="#mathipy-0-4-9" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Names construction workspaces, instrument shapes, and CCSSM terms in the types.</p></li>
+<li><p>Counts conditional connectives and negations, and narrows the temporal class.</p></li>
+</ul>
+</section>
+<section id="mathipy-0-4-8">
+<h2>mathipy 0.4.8<a class="headerlink" href="#mathipy-0-4-8" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Counts everyday-and-mathematical words as polysemy rather than homonymy.</p></li>
+<li><p>Leaves the function empty when a reply omits it, rather than reading it as unknown.</p></li>
+<li><p>Gives a text-only item the no-visual function on every path.</p></li>
+</ul>
+</section>
+<section id="mathipy-0-4-7">
+<h2>mathipy 0.4.7<a class="headerlink" href="#mathipy-0-4-7" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Names each visual type for what the figure encodes, not its topic or domain.</p></li>
+<li><p>Records the instructional function as no visual, essential, or decorative.</p></li>
+<li><p>Counts transformation words as geometry terms and keeps shaded-region counts positive.</p></li>
+</ul>
+</section>
+<section id="mathipy-0-4-6">
+<h2>mathipy 0.4.6<a class="headerlink" href="#mathipy-0-4-6" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Enlarges a wide, short figure, which the previous size test passed over.</p></li>
+<li><p>Caps the enlarged size and leaves an image alone when enlarging would shrink it.</p></li>
+</ul>
+</section>
+<section id="mathipy-0-4-5">
+<h2>mathipy 0.4.5<a class="headerlink" href="#mathipy-0-4-5" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Enlarges an image below 512 pixels on its long side before a vision call, so a
+small answer-choice figure is read as a figure rather than as text.</p></li>
+<li><p>Leaves the instructional function empty when an image carries no figure, and
+states each function in the prompt.</p></li>
+</ul>
+</section>
+<section id="mathipy-0-4-4">
+<h2>mathipy 0.4.4<a class="headerlink" href="#mathipy-0-4-4" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Counts one equation per equals sign, reads a hyphen as a minus only between
+numbers, and treats a fraction as a single value.</p></li>
+<li><p>Widens what counts as a reference into the image, changing counts.</p></li>
+</ul>
+</section>
+<section id="mathipy-0-4-3">
+<h2>mathipy 0.4.3<a class="headerlink" href="#mathipy-0-4-3" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Reads equations stored as Word objects, which paragraph text leaves out.</p></li>
+<li><p>Adds public reading of paragraphs inside tables and insertion of operators an export dropped.</p></li>
+</ul>
+</section>
+<section id="mathipy-0-4-2">
+<h2>mathipy 0.4.2<a class="headerlink" href="#mathipy-0-4-2" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Treats a classification that names nothing as unclassified rather than as a type.</p></li>
+<li><p>Leaves the primary type empty instead of labeling it other when nothing is named.</p></li>
+</ul>
+</section>
+<section id="mathipy-0-4-1">
+<h2>mathipy 0.4.1<a class="headerlink" href="#mathipy-0-4-1" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Captures every sub-question in a multi-part item.</p></li>
+<li><p>Reports items read by the backup method.</p></li>
+<li><p>Retries an image when a call fails.</p></li>
+</ul>
+</section>
+<section id="mathipy-0-4-0">
+<h2>mathipy 0.4.0<a class="headerlink" href="#mathipy-0-4-0" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Reads items, classroom talk, and student writing through one entry point.</p></li>
+<li><p>Measures words, numbers, and the relations they carry.</p></li>
+<li><p>Looks at the figure in an image, not the whole page.</p></li>
+<li><p>Finds shape types in the image.</p></li>
+<li><p>Writes math notation one way.</p></li>
+</ul>
+</section>
+<section id="mathipy-0-3-0">
+<h2>mathipy 0.3.0<a class="headerlink" href="#mathipy-0-3-0" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Covers 26 visual types, up from 20.</p></li>
+<li><p>Labels each image by the role it plays in the item.</p></li>
+<li><p>Takes item text as context for the label.</p></li>
+<li><p>Merges repeated calls and groups types into six families.</p></li>
+<li><p>Tells a failed call apart from an image with no visual.</p></li>
+</ul>
+</section>
+<section id="mathipy-0-2-0">
+<h2>mathipy 0.2.0<a class="headerlink" href="#mathipy-0-2-0" title="Link to this heading"></a></h2>
+<p>First public release.</p>
+</section>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+            </div>
+            
+            
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="_static/scripts/bootstrap.js"></script>
+<script defer src="_static/scripts/pydata-sphinx-theme.js"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2026 Mikyung Shin.
+      <br/>
+    
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<p class="theme-version">
+  <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.24.0.
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>
