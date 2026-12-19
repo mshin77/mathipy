@@ -1,10 +1,8 @@
 # mathipy 0.4.19
 
-- Fixes readability and text-feature counts.
+- Fixes readability and text-feature counts and renames the partitive feature to part-whole.
 - Fixes shape and frequency measures and reports image size.
-- Improves visual classification and sampling.
-- Adds CCSSM codes to the visual codebook.
-- Renames `rel_partitive` to `rel_part_whole`.
+- Improves visual classification and sampling and adds CCSSM codes to the codebook.
 
 # mathipy 0.4.18
 
