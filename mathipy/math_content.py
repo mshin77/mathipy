@@ -7,7 +7,7 @@ import re
 from collections import Counter
 from typing import Any
 
-from mathipy.cognitive_load import inflections, plural
+from mathipy.cognitive_load import _fraction_slash, _word_join, inflections, plural
 from mathipy.utils import consume_phrases, extract_numbers, extract_variables, strip_option_labels
 
 logger = logging.getLogger(__name__)
@@ -33,6 +33,7 @@ _inch_pair_re = re.compile(
 
 
 _decimal_notation = re.compile(r"(?<![\w.])\d*\.\d+")
+_option_bracket = re.compile(r"\(([A-E])\)")
 _verb_terms = {"add", "subtract", "multiply", "divide", "solve", "simplify", "factor",
                "measure", "convert", "differentiate", "integrate", "graph"}
 _no_plural = {"mean", "data", "per", "for every", "elapsed"}
@@ -258,6 +259,9 @@ class MathContentAnalyzer:
 
     def _count_symbols(self, text: str) -> dict[str, int]:
         text = text.replace("<=", "≤").replace(">=", "≥").replace("!=", "≠")
+        text = _option_bracket.sub(r" \1 ", text)
+        text = _fraction_slash.sub(" ", text)
+        text = _word_join.sub(" ", text)
         counts = Counter(self.symbols[c] for c in text if c in self.symbols)
         return dict(counts)
 

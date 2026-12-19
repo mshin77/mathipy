@@ -1,10 +1,10 @@
 """mathipy - Multimodal item feature extraction for K-12 math assessment."""
 
-__version__ = "0.4.18"
+__version__ = "0.4.19"
 __author__ = "Mikyung Shin"
 __email__ = "shin.mikyung@gmail.com"
 
-from mathipy._api import ProviderUnavailableError
+from mathipy._api import ProviderRefusalError, ProviderUnavailableError
 from mathipy.classifier import VisualModelClassifier
 from mathipy.cognitive_load import CognitiveLoadEstimator
 from mathipy.cohesion import (
@@ -71,6 +71,7 @@ from mathipy.visual import (
     visual_function_definitions,
     visual_functions,
     visual_model_definitions,
+    visual_model_ccssm,
     visual_model_groups,
     visual_model_representations,
     visual_model_signs,
@@ -84,6 +85,7 @@ __all__ = [
     "VisualFeatureExtractor",
     "MultimodalOCR",
     "VisualModelClassifier",
+    "ProviderRefusalError",
     "ProviderUnavailableError",
     "MultimodalAnalyzer",
     "ItemFeatureExtractor",
@@ -96,6 +98,7 @@ __all__ = [
     "visual_function_definitions",
     "visual_functions",
     "visual_model_definitions",
+    "visual_model_ccssm",
     "visual_model_groups",
     "visual_model_representations",
     "visual_model_signs",

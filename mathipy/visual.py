@@ -19,6 +19,12 @@ _WORK_SCALE = 1000
 _MAX_UPSCALE = 2.0
 _THIN_STRIP_PX = 64
 
+_FRAME_BAND = 0.05
+
+_FRAMED_CONTENT_SHARE = 0.1
+
+_FRAMED_PIECE_SHARE = 0.02
+
 _CANNY_THRESHOLDS = (50, 150)
 
 _HOUGH_VOTES = 80
@@ -139,6 +145,21 @@ visual_model_representations = {
 
 representation_names = sorted(set(visual_model_representations.values()))
 
+visual_model_ccssm = {
+    "number_line": "3.NF.2, 6.RP.3", "tape_diagram": "6.RP.3",
+    "area_model": "3.MD.7, 4.NBT.5", "array": "2.OA.4, 3.OA.3",
+    "table": "6.RP.3, 8.SP.4",
+    "coordinate_plane": "5.G.1, 6.NS.6", "line_graph": "", "scatter_plot": "8.SP.1",
+    "bar_graph": "2.MD.10, 3.MD.3", "picture_graph": "2.MD.10, 3.MD.3",
+    "dot_plot": "3.MD.4, 6.SP.4", "histogram": "6.SP.4", "box_plot": "6.SP.4",
+    "circle_graph": "", "stem_leaf_plot": "",
+    "polygon": "3.G.1, 4.G.2", "circle_figure": "7.G.4", "angle_figure": "4.MD.5",
+    "solid_figure": "5.MD.3", "net_diagram": "6.G.4",
+    "measurement_tool": "2.MD.1, 4.MD.6",
+    "tree_diagram": "7.SP.8", "venn_diagram": "", "pattern_visual": "",
+    "expression_frame": "", "picture": "", "text_only": "",
+}
+
 visual_subtypes = {
     "number_line": ["double_number_line"],
     "table": ["ratio_table", "two_way_table", "function_table", "data_table"],
@@ -248,7 +269,10 @@ class VisualFeatureExtractor:
 
         Returns:
             Dictionary with ``dimensions``, ``pixel_statistics``, ``edge_metrics``,
-            ``structural_elements``, and ``frequency_domain``."""
+            ``structural_elements``, and ``frequency_domain``. Edge, shape and
+            frequency measures are taken after resizing to one work scale but
+            still depend on the image's native resolution; ``dimensions`` gives
+            that native width, height and pixel count."""
         image = self._load_image(image_source)
         if image is None or image.size == 0:
             return self._empty_features()
@@ -279,8 +303,10 @@ class VisualFeatureExtractor:
         "visual_circle_count": ("structural_elements", "circle_count"),
         "visual_width": ("dimensions", "width"),
         "visual_height": ("dimensions", "height"),
+        "visual_pixel_count": ("dimensions", "total_pixels"),
     }
-    vis_sum_keys = {"visual_total_shapes", "visual_line_count", "visual_circle_count"}
+    vis_sum_keys = {"visual_total_shapes", "visual_line_count", "visual_circle_count",
+                    "visual_pixel_count"}
     vis_max_keys = {"visual_width", "visual_height"}
 
     def extract_flat(self, image_source: str | Path | bytes | np.ndarray) -> dict[str, Any]:
@@ -312,8 +338,7 @@ class VisualFeatureExtractor:
                 agg[k] = (sum(v * a for v, a in pairs) / weight if weight
                           else sum(v for v, _ in pairs) / len(pairs))
 
-        w, h = agg["visual_width"], agg["visual_height"]
-        agg["visual_aspect_ratio"] = round(w / h, 3) if w and h else None
+        agg["visual_aspect_ratio"] = max(flat_list, key=cls._pixels).get("visual_aspect_ratio")
         agg["visual_image_count"] = len(flat_list)
         return agg
 
@@ -397,7 +422,14 @@ class VisualFeatureExtractor:
         return np.mean(image, axis=2).astype(np.uint8)
 
     def _resize_to_work_scale(self, gray: np.ndarray) -> np.ndarray:
-        """Put every image on one pixel scale before counting anything."""
+        """Put every image on one pixel scale before counting anything.
+
+        The longest side becomes ``_WORK_SCALE`` pixels, except that an image
+        whose short side is under ``_THIN_STRIP_PX`` is enlarged at most
+        ``_MAX_UPSCALE`` times. Detail lost or interpolated in that step still
+        follows the native resolution, so edge, shape and frequency measures
+        depend on it; ``visual_pixel_count`` reports the native size so
+        analyses can adjust for it."""
         if not cv2_available:
             return gray
         h, w = gray.shape[:2]
@@ -467,6 +499,25 @@ class VisualFeatureExtractor:
 
         _, binary = cv2.threshold(gray, 0, 255,
                                   cv2.THRESH_BINARY_INV | cv2.THRESH_OTSU)
+        band_px = max(3, int(_FRAME_BAND * min(h, w)))
+        band = np.ones((h, w), bool)
+        band[band_px:h - band_px, band_px:w - band_px] = False
+        binary = 255 - binary if np.count_nonzero(binary[band]) * 2 > np.count_nonzero(band) else binary
+        count, labels, stats, _ = cv2.connectedComponentsWithStats(binary, connectivity=8)
+        inside_pixels = np.bincount(labels[~band], minlength=count)
+        spans = ((stats[:, cv2.CC_STAT_LEFT] <= band_px)
+                 & (stats[:, cv2.CC_STAT_TOP] <= band_px)
+                 & (stats[:, cv2.CC_STAT_LEFT] + stats[:, cv2.CC_STAT_WIDTH] >= w - band_px)
+                 & (stats[:, cv2.CC_STAT_TOP] + stats[:, cv2.CC_STAT_HEIGHT] >= h - band_px))
+        frame = spans & (inside_pixels == 0)
+        frame[0] = False
+        content = ~frame
+        content[0] = False
+        box_area = stats[:, cv2.CC_STAT_WIDTH] * stats[:, cv2.CC_STAT_HEIGHT]
+        framed = box_area[content]
+        frame = frame & bool(framed.sum() >= _FRAMED_CONTENT_SHARE * h * w
+                             and framed.max(initial=0) >= _FRAMED_PIECE_SHARE * h * w)
+        binary[frame[labels]] = 0
         contours, _ = cv2.findContours(
             binary, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE
         )
@@ -501,8 +552,8 @@ class VisualFeatureExtractor:
         }
 
     def _extract_frequency_features(self, gray: np.ndarray) -> dict[str, float]:
-        f_transform = np.fft.fft2(gray.astype(float))
-        f_shift = np.fft.fftshift(f_transform)
+        centered = gray.astype(float) - gray.mean()
+        f_shift = np.fft.fftshift(np.fft.fft2(centered))
         magnitude = np.abs(f_shift)
 
         rows, cols = gray.shape
@@ -510,13 +561,12 @@ class VisualFeatureExtractor:
 
         total_energy = np.sum(magnitude)
 
-        r_low = min(rows, cols) // 8
         y, x = np.ogrid[:rows, :cols]
-        mask_low = np.sqrt((x - ccol)**2 + (y - crow)**2) <= r_low
+        radius = np.sqrt(((x - ccol) / cols) ** 2 + ((y - crow) / rows) ** 2)
+        mask_low = radius <= 0.125
         low_energy = np.sum(magnitude * mask_low)
 
-        r_mid = min(rows, cols) // 4
-        mask_mid = np.sqrt((x - ccol)**2 + (y - crow)**2) <= r_mid
+        mask_mid = radius <= 0.25
         mid_energy = np.sum(magnitude * (mask_mid & ~mask_low))
 
         high_energy = total_energy - low_energy - mid_energy

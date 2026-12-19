@@ -55,6 +55,7 @@ class MultimodalAnalyzer:
             "readability_ari": rd.get("automated_readability_index"),
             "readability_dale_chall": rd.get("dale_chall_readability"),
             "readability_low_confidence": int(rd.get("low_confidence", False)),
+            "readability_estimated": int(rd.get("estimated", False)),
         })
 
         mc = self._math.analyze(text)

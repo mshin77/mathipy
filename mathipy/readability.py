@@ -8,6 +8,7 @@ from functools import lru_cache
 from typing import Any
 
 from mathipy._api import _optional_import
+from mathipy.cohesion import split_sentences
 from mathipy.utils import normalize_math_text
 
 logger = logging.getLogger(__name__)
@@ -70,7 +71,13 @@ class ReadabilityAnalyzer:
         Returns:
             Dictionary with readability scores including ``flesch_kincaid_grade``,
             ``flesch_reading_ease``, ``average_grade_level``, and others.
-            Includes ``low_confidence=True`` when text is shorter than 20 words."""
+            Includes ``low_confidence=True`` when text is shorter than 20 words.
+            Numbers, fractions, and math notation are removed before scoring, so
+            only words are read. Sentences are split with ``split_sentences``, so
+            a decimal point or "Mr." does not end one; textstat still ignores
+            sentences of two words or fewer. ``average_grade_level`` is the mean
+            of Flesch-Kincaid and Gunning Fog; SMOG, which needs 30 sentences,
+            is reported on its own."""
         if not text or not text.strip():
             return self._empty_metrics()
 
@@ -79,6 +86,8 @@ class ReadabilityAnalyzer:
             return self._empty_metrics()  # "3 + 4 = 7" has no words to read
         word_count = len(normalized.split())
         low_confidence = word_count < 20
+        sentences = split_sentences(normalized)
+        normalized = " ".join(re.sub(r"[.!?]", "", s) + "." for s in sentences)
 
         if textstat_available and not self._cmu_missing:
             return self._compute_metrics(normalized, low_confidence)
@@ -86,7 +95,7 @@ class ReadabilityAnalyzer:
             return self._estimate_metrics(normalized, low_confidence)
 
     def _normalize_for_readability(self, text: str) -> str:
-        return normalize_math_text(text)
+        return _dale_chall_text(normalize_math_text(text))
 
     def _compute_metrics(self, text: str, low_confidence: bool) -> dict[str, Any]:
         try:
@@ -103,7 +112,7 @@ class ReadabilityAnalyzer:
                 "coleman_liau_index": coleman_liau_index(text),
                 "linsear_write_formula": linsear_write_formula(text),
                 "dale_chall_readability": dale_chall_readability_score(_dale_chall_text(text)),
-                "average_grade_level": (fk + fog + smog) / 3,
+                "average_grade_level": (fk + fog) / 2,
                 "low_confidence": low_confidence,
                 "estimated": False,
             }
@@ -129,17 +138,18 @@ class ReadabilityAnalyzer:
         estimated_grade = float(max(1, min(16, fk_grade)))
 
         flesch = float(max(0, min(100, 206.835 - 1.015 * avg_sentence_length - 84.6 * avg_syllables)))
+        estimated_fog = estimated_grade * 1.1
 
         return {
             "flesch_reading_ease": flesch,
             "flesch_kincaid_grade": estimated_grade,
-            "gunning_fog": estimated_grade * 1.1,
+            "gunning_fog": estimated_fog,
             "smog_index": estimated_grade * 0.9,
             "automated_readability_index": estimated_grade,
             "coleman_liau_index": estimated_grade,
             "linsear_write_formula": estimated_grade,
             "dale_chall_readability": estimated_grade,
-            "average_grade_level": estimated_grade,
+            "average_grade_level": (estimated_grade + estimated_fog) / 2,
             "low_confidence": low_confidence,
             "estimated": True,
         }

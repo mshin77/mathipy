@@ -14,7 +14,7 @@ connectives = {
     "causal": ["as a result", "because of", "because", "therefore", "thus", "hence",
                "consequently", "since", "so that"],
     "temporal": ["at the same time", "meanwhile", "afterward", "finally",
-                 "next", "before", "after", "first", "second"],
+                 "before", "after"],
     "conditional": ["if and only if", "provided that", "given that", "in that case",
                     "whenever", "otherwise", "unless", "if", "then"],
     "adversative": ["on the other hand", "even though", "however", "although",
@@ -33,12 +33,13 @@ negations = {
 pronouns = {
     "i", "me", "my", "mine", "we", "us", "our", "ours", "you", "your", "yours",
     "he", "him", "his", "she", "her", "hers", "it", "its", "they", "them",
-    "their", "theirs", "this", "that", "these", "those", "who", "which",
+    "their", "theirs",
     "i'm", "i've", "i'll", "i'd", "it's", "we're", "we've", "they're", "they've",
     "you're", "you've", "he's", "she's",
 }
 
 _function_words = pronouns | set(
+    "this that these those who which "
     "a an the of to in for is are was were be been am do does did have has had "
     "will would can could should may might must and or if not no yes".split()
 )
@@ -87,6 +88,10 @@ def _content(text: str) -> set[str]:
             if (w[0].isdigit() or (len(w) > 2 and w not in _function_words))}
 
 
+_sequence_openers = re.compile(
+    r"(?:^|(?<!\b(?-i:[A-E]))[.!?:;]\s+|(?<!\w)\((?-i:[a-e])\)\s+)(?:first|second|third|next)\b", re.I)
+
+
 def connective_density(text: str) -> dict[str, Any]:
     """Count connectives by category, normalized per 100 words."""
     lowered = " " + re.sub(r"[^a-z\s]", " ", text.lower()) + " "
@@ -100,6 +105,7 @@ def connective_density(text: str) -> dict[str, Any]:
             hits += len(re.findall(pattern, remaining))
             remaining = re.sub(pattern, " ", remaining)
         counts[category] = hits
+    counts["temporal"] += len(_sequence_openers.findall(text))
     total = sum(counts.values())
     return {
         **{f"connective_{k}": v for k, v in counts.items()},
@@ -116,8 +122,7 @@ def lexical_overlap(units: Sequence[str]) -> dict[str, float]:
         if base:
             scores.append(len(_content(second) & base) / len(base))
     mean = sum(scores) / len(scores) if scores else 0.0
-    return {"overlap_adjacent_mean": round(mean, 4),
-            "overlap_pairs": len(scores)}
+    return {"overlap_adjacent_mean": round(mean, 4)}
 
 
 def lexical_diversity(text: str, window: int = 10) -> dict[str, float]:

@@ -5,7 +5,7 @@ composite_features = {
         "num_cardinal", "num_ordinal", "num_fraction", "num_nominal",
     ),
     "rel_total": (
-        "rel_comparison", "rel_rate", "rel_multiplicative", "rel_partitive",
+        "rel_comparison", "rel_rate", "rel_multiplicative", "rel_part_whole",
         "rel_distribution", "rel_division",
     ),
     "sym_total": (
@@ -17,15 +17,11 @@ composite_features = {
         "cohesion_connective_temporal", "cohesion_connective_conditional",
         "cohesion_connective_adversative", "cohesion_connective_clarifying",
     ),
-    "shape_quad_quadrilateral": (
-        "shape_quad_trapezoid", "shape_quad_kite", "shape_quad_irregular",
-    ),
     "shape_classified_count": (
         "shape_filled_count", "shape_outline_count",
     ),
     "readability_avg_grade_level": (
         "readability_flesch_kincaid_grade", "readability_gunning_fog",
-        "readability_smog_index",
     ),
 }
 
@@ -41,6 +37,10 @@ near_duplicates = (
         "cognitive_load counts the ASCII operator set +-*/^=<> while "
         "math_content counts a wider symbol table that contains it; in "
         "ordinary math prose the wider table adds few extra hits",
+    ),
+    (
+        "math_numbers_count", "cognitive_numeric_elements", 1.0,
+        "both are the length of extract_numbers(text), so they are identical in every row",
     ),
 )
 

@@ -41,12 +41,17 @@ def stratified_sample(
     seed: int = 0,
     min_per_stratum: int = 5,
 ) -> list[dict[str, Any]]:
-    """Draw a sample allocated across strata, with a floor for rare strata.
+    """Draw exactly ``min(n, len(records))`` rows across strata, with a floor for rare strata.
+
+    Each stratum first gets its floor (or all its rows, if it has fewer), then
+    its proportional share; the largest strata are trimmed until the total is n.
+    When n is smaller than ``min_per_stratum`` times the number of strata, the
+    floor is lowered to ``n // number of strata``, so the sample still has n rows.
 
     Args:
         records: Rows to sample from.
         strata: Field names to stratify on, or a callable returning a label.
-        n: Target sample size before the per-stratum floor is applied.
+        n: Sample size.
         seed: Seed for the shuffle, so a draw is reproducible.
         min_per_stratum: Smallest number taken from any non-empty stratum.
 
@@ -61,13 +66,22 @@ def stratified_sample(
     tagged = [dict(r, stratum=label(r)) for r in records]
     counts = Counter(r["stratum"] for r in tagged)
 
+    target = max(0, min(n, len(tagged)))
+    floor = min(min_per_stratum, target // len(counts))
+    take = {s: max(min(floor, size), round(target * size / len(tagged)))
+            for s, size in counts.items()}
+    while sum(take.values()) > target:
+        take[max(take, key=take.get)] -= 1
+    while sum(take.values()) < target:
+        room = {s: counts[s] - take[s] for s in counts}
+        take[max(room, key=room.get)] += 1
+
     rng = random.Random(seed)
     picked: list[dict[str, Any]] = []
-    for stratum, size in counts.items():
-        take = max(min_per_stratum, round(n * size / len(tagged)))
+    for stratum in counts:
         rows = [r for r in tagged if r["stratum"] == stratum]
         rng.shuffle(rows)
-        picked.extend(rows[:min(take, len(rows))])
+        picked.extend(rows[:take[stratum]])
     return picked
 
 

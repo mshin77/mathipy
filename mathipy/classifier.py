@@ -8,9 +8,10 @@ import re
 from collections import Counter
 from hashlib import md5
 from pathlib import Path
+from statistics import median
 from typing import Any
 
-from mathipy._api import ProviderUnavailableError, VisionAPIClient
+from mathipy._api import ProviderRefusalError, ProviderUnavailableError, VisionAPIClient
 from mathipy.visual import (
     _is_set,
     visual_function_definitions,
@@ -89,9 +90,6 @@ recommended answer:
 
 Return ONLY valid JSON, nothing else."""
 
-prompt_hash = md5((classify_user_prompt + json.dumps(image_positions, sort_keys=True))
-                  .encode("utf-8")).hexdigest()[:12]
-
 
 def _normalize_label(value: Any) -> str:
     """Fold a returned label to the spelling the typology uses."""
@@ -156,6 +154,11 @@ def _build_user_prompt(item_text: str | None = None, position: str | None = None
               f'\n<<<ITEM TEXT>>>\n{item_text}\n<<<END>>>')
 
 
+prompt_hash = md5((classify_system_prompt + _build_user_prompt("", "page_scan")
+                   + json.dumps(image_positions, sort_keys=True))
+                  .encode("utf-8")).hexdigest()[:12]
+
+
 class VisualModelClassifier(VisionAPIClient):
     """Classify which visual model types appear in an assessment image."""
 
@@ -179,7 +182,8 @@ class VisualModelClassifier(VisionAPIClient):
         Returns:
             Dict with a boolean per model type, ``"visual_type"``, ``"visual_subtype"``,
             ``"function"``, ``"option_visual_type"``, ``"model_count"``, ``"position"``,
-            and ``"text_withheld"``."""
+            ``"text_withheld"``, and ``"type_tie"``, which is True when two or more
+            types shared the top vote and the earliest vote among them was kept."""
         if position is not None and (not isinstance(position, str) or not position.strip()):
             raise ValueError("position must be a non-empty label or None")
         image_b64, mime_type = self._prepare_image(source)
@@ -191,8 +195,11 @@ class VisualModelClassifier(VisionAPIClient):
             except ProviderUnavailableError as err:
                 failed = err
                 logger.warning("vote dropped: %s", err)
-            except RuntimeError as err:
+            except ProviderRefusalError as err:
                 refused = err
+                logger.warning("vote dropped: %s", err)
+            except RuntimeError as err:
+                failed = err
                 logger.warning("vote dropped: %s", err)
         withheld = False
         if not results and item_text and refused is not None:
@@ -201,15 +208,17 @@ class VisualModelClassifier(VisionAPIClient):
                     results.append(self._seeded_vote(i, image_b64, mime_type, None, position))
                 except ProviderUnavailableError as err:
                     failed = err
-                except RuntimeError as err:
+                except ProviderRefusalError as err:
                     refused = err
+                except RuntimeError as err:
+                    failed = err
             withheld = bool(results)
             if withheld:
                 logger.warning("item text withheld after refusal; figure classified alone")
         if not results:
             raise refused or failed
         raws = [r.pop("raw", None) for r in results]
-        merged = results[0] if len(results) == 1 else self._merge_votes(results)
+        merged = results[0] | {"type_tie": False} if len(results) == 1 else self._merge_votes(results)
         return (merged | self.provenance() | self._vote_agreement(results, merged)
                 | {"votes": max(1, votes), "vote_raw": raws, "prompt_hash": prompt_hash,
                    "text_withheld": withheld, "position": position})
@@ -241,7 +250,7 @@ class VisualModelClassifier(VisionAPIClient):
         result.update({"visual_type": "text_only", "visual_subtype": None,
                        "function": "no_visual", "model_count": 1, "figure_box": None,
                        "option_boxes": [], "option_visual_type": None,
-                       "parsed": True, "status": "ok"})
+                       "type_tie": False, "parsed": True, "status": "ok"})
         return result
 
     @staticmethod
@@ -258,7 +267,8 @@ class VisualModelClassifier(VisionAPIClient):
         result = {m: False for m in visual_models}
         result.update({"visual_type": None, "visual_subtype": None, "function": None,
                        "model_count": 0, "figure_box": None, "option_boxes": [],
-                       "option_visual_type": None, "parsed": False, "status": status})
+                       "option_visual_type": None, "type_tie": False,
+                       "parsed": False, "status": status})
         return result
 
     @staticmethod
@@ -279,14 +289,18 @@ class VisualModelClassifier(VisionAPIClient):
             labels = Counter(r.get(field) for r in rows if r.get(field) is not None)
             return labels.most_common(1)[0][0] if labels else None
 
-        entry["visual_type"] = mode(usable, "visual_type")
+        type_votes = Counter(r.get("visual_type") for r in usable if r.get("visual_type") is not None)
+        top_type = max(type_votes.values(), default=0)
+        tied_types = [t for t in type_votes if type_votes[t] == top_type]
+        entry["visual_type"] = tied_types[0] if tied_types else None
+        entry["type_tie"] = len(tied_types) > 1
         same_type = [r for r in usable if r.get("visual_type") == entry["visual_type"]]
         for field in ("function", "visual_subtype"):
             entry[field] = mode(same_type, field)
         entry["model_count"] = sum(entry[m] for m in visual_models)
-        boxes = [r["figure_box"] for r in usable if r.get("figure_box")]
-        entry["figure_box"] = ([sorted(c)[len(c) // 2] for c in zip(*boxes)]
-                               if len(boxes) * 2 > n else None)
+        boxes = [r["figure_box"] for r in same_type if r.get("figure_box")]
+        entry["figure_box"] = ([median(c) for c in zip(*boxes)]
+                               if len(boxes) * 2 > len(same_type) else None)
         n_boxes = lambda r: len(r.get("option_boxes") or [])  # noqa: E731
         widest = max(usable, key=n_boxes)
         typed = [r for r in usable if n_boxes(r) and r.get("option_visual_type")]

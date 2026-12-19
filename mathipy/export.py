@@ -13,6 +13,7 @@ def codebook():
         "definitions": visual.visual_model_definitions,
         "subtypes": visual.visual_subtypes,
         "groups": visual.visual_model_groups,
+        "ccssm": visual.visual_model_ccssm,
     }
 
 

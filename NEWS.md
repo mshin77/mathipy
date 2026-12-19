@@ -1,3 +1,11 @@
+# mathipy 0.4.19
+
+- Fixes readability and text-feature counts.
+- Fixes shape and frequency measures and reports image size.
+- Improves visual classification and sampling.
+- Adds CCSSM codes to the visual codebook.
+- Renames `rel_partitive` to `rel_part_whole`.
+
 # mathipy 0.4.18
 
 - Adds written and spoken math for fractions, mixed numbers, units, and operators in 22 languages.

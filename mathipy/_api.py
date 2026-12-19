@@ -59,12 +59,21 @@ _secret_pattern = re.compile(
 
 _RETRY_STATUS = {429, 500, 502, 503, 504}
 _UNAVAILABLE_STATUS = _RETRY_STATUS | {401, 403, 404}
+_refusal_body = re.compile(
+    r"content[_ ]policy|content[_ ]filter|content management policy|safety system", re.I)
 _REFUSAL_REASONS = {"SAFETY", "PROHIBITED_CONTENT", "BLOCKLIST", "SPII", "RECITATION",
                     "content_filter"}
 
 
 class ProviderUnavailableError(RuntimeError):
     """A call that failed for reasons other than the provider declining the request."""
+
+
+class ProviderRefusalError(RuntimeError):
+    """The provider declined the request (a content-policy or safety block).
+
+    Any other ``RuntimeError`` from a call is a bad request for this input, such
+    as an unreadable or oversized image, and neither a refusal nor an outage."""
 
 
 _RETRY_ATTEMPTS = 3
@@ -98,9 +107,12 @@ def _sanitize_error(msg: str) -> str:
     return _secret_pattern.sub("***", msg)
 
 
-def _unavailable(response) -> bool:
-    return (response.status_code in _UNAVAILABLE_STATUS
-            or (response.status_code == 400 and "api key" in _error_message(response).lower()))
+def _status_error(response) -> type[RuntimeError]:
+    body = response.text or ""
+    refused = response.status_code == 400 and bool(_refusal_body.search(body))
+    unavailable = (response.status_code in _UNAVAILABLE_STATUS
+                   or (response.status_code == 400 and "api key" in body.lower()))
+    return ProviderRefusalError if refused else ProviderUnavailableError if unavailable else RuntimeError
 
 
 def _error_message(response) -> str:
@@ -407,8 +419,7 @@ class VisionAPIClient:
             response = _post_retrying(client, f"/{model_path}:generateContent", body)
 
         if response.status_code != 200:
-            error = ProviderUnavailableError if _unavailable(response) else RuntimeError
-            raise error(f"Gemini API error: {_error_message(response)}")
+            raise _status_error(response)(f"Gemini API error: {_error_message(response)}")
 
         data = _json_body(response, "Gemini")
         self.served = {"model": data.get("modelVersion"), "fingerprint": None}
@@ -416,7 +427,8 @@ class VisionAPIClient:
         candidates = data.get("candidates")
         candidates = candidates if isinstance(candidates, list) else []
         if blocked or not candidates:
-            raise RuntimeError(f"Gemini API error: no candidates ({blocked or 'empty'})")
+            raise (ProviderRefusalError if blocked else RuntimeError)(
+                f"Gemini API error: no candidates ({blocked or 'empty'})")
 
         candidate = candidates[0] if isinstance(candidates[0], dict) else {}
         content = candidate.get("content")
@@ -425,7 +437,7 @@ class VisionAPIClient:
         text = "".join(p.get("text") or "" for p in content_parts if isinstance(p, dict)).strip()
         if not text:
             reason = candidate.get("finishReason") or "no content"
-            error = RuntimeError if reason in _REFUSAL_REASONS else ProviderUnavailableError
+            error = ProviderRefusalError if reason in _REFUSAL_REASONS else ProviderUnavailableError
             raise error(f"Gemini API error: empty reply ({reason})")
         return text
 
@@ -476,8 +488,7 @@ class VisionAPIClient:
             response = _post_retrying(client, "/chat/completions", body)
 
         if response.status_code != 200:
-            error = ProviderUnavailableError if _unavailable(response) else RuntimeError
-            raise error(f"OpenAI API error: {_error_message(response)}")
+            raise _status_error(response)(f"OpenAI API error: {_error_message(response)}")
 
         data = _json_body(response, "OpenAI")
         self.served = {"model": data.get("model"), "fingerprint": data.get("system_fingerprint")}
@@ -495,7 +506,7 @@ class VisionAPIClient:
         if not content:
             reason = message.get("refusal") or choice.get("finish_reason") or "no content"
             refused = message.get("refusal") or reason in _REFUSAL_REASONS
-            raise (RuntimeError if refused else ProviderUnavailableError)(
+            raise (ProviderRefusalError if refused else ProviderUnavailableError)(
                 f"OpenAI API error: empty reply ({reason})")
         return content.strip()
 
@@ -525,11 +536,12 @@ class VisionAPIClient:
                 sdk.AuthenticationError, sdk.PermissionDeniedError, sdk.NotFoundError) as err:
             raise ProviderUnavailableError(f"Anthropic API error: {_sanitize_error(str(err))}") from err
         except sdk.APIStatusError as err:
-            raise RuntimeError(f"Anthropic API error: {_sanitize_error(str(err))}") from err
+            error = ProviderRefusalError if _refusal_body.search(str(err)) else RuntimeError
+            raise error(f"Anthropic API error: {_sanitize_error(str(err))}") from err
 
         self.served = {"model": response.model, "fingerprint": None}
         if response.stop_reason == "refusal":
-            raise RuntimeError("Anthropic API error: empty reply (refusal)")
+            raise ProviderRefusalError("Anthropic API error: empty reply (refusal)")
         text = "".join(b.text for b in response.content if b.type == "text").strip()
         if not text:
             raise ProviderUnavailableError(f"Anthropic API error: empty reply ({response.stop_reason})")

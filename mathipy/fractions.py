@@ -30,6 +30,8 @@ _article_context = re.compile(
     r"\s+of\b|\s+(?:and|or)\s+an?[\s-]+(?:" + "|".join(_word_denominators) + r")\b",
     re.IGNORECASE)
 _mixed_number = re.compile(r"\band\s+$", re.IGNORECASE)
+_bare_half = re.compile(r"\bhalf\b(?!\s+past\b)", re.IGNORECASE)
+_slash_date = re.compile(r"\b(?:on|until|through|since|dated?)\s+((?:1[0-2]|0?[1-9])\s*/\s*(?:3[01]|[12]\d|0?[1-9]))\b(?!\s+of\b)", re.IGNORECASE)
 
 _empty = {
     "fraction_count": 0,
@@ -42,7 +44,7 @@ _empty = {
 
 
 def _word_pairs(text: str) -> list[tuple[int, int]]:
-    """Fractions written in words, as (numerator, denominator)."""
+    """Fractions written in words, as (numerator, denominator); a bare "half" is 1/2."""
     pairs = []
     for num, den, s in _word_fraction.findall(text):
         n = _word_numerators[num.lower()]
@@ -52,13 +54,20 @@ def _word_pairs(text: str) -> list[tuple[int, int]]:
         pairs.append((n, d))
     pairs += [(1, _word_denominators[m.group(1).lower()]) for m in _article_fraction.finditer(text)
               if _article_context.match(text, m.end()) or _mixed_number.search(text[:m.start()])]
+    unpaired = _article_fraction.sub(" ", _word_fraction.sub(" ", text))
+    pairs += [(1, 2)] * len(_bare_half.findall(unpaired))
     return pairs
 
 
 def fraction_features(text: str) -> dict[str, float]:
-    """Structural features of every fraction found in text, in digit or word form."""
+    """Structural features of every fraction found in text, in digit or word form.
+
+    A month/day slash pair after a date word ("on 6/15", "until 3/1") is read as a
+    date; "by 3/4" and "on 3/4 of" stay fractions."""
     text = text or ""
-    matches = [(int(n), int(d)) for n, d in _fraction.findall(text) if int(d) != 0]
+    date_starts = {m.start(1) for m in _slash_date.finditer(text)}
+    matches = [(int(m.group(1)), int(m.group(2))) for m in _fraction.finditer(text)
+               if int(m.group(2)) != 0 and m.start() not in date_starts]
     matches += _word_pairs(text)
     matches += [_vulgar[c] for c in text if c in _vulgar]
     if not matches:

@@ -11,7 +11,7 @@ _display_nouns = ("figure", "graph", "diagram", "table", "chart", "picture",
 
 deictic_phrases = [
     "shown", "above", "below", "pictured", "drawn", "plotted", "graphed",
-    "shaded", "this figure", "this graph", "this diagram", "this table",
+    "this figure", "this graph", "this diagram", "this table",
     "in the figure", "in the graph", "in the diagram", "in the box",
     "on the grid",
 ] + [f"the {n}" for n in _display_nouns]

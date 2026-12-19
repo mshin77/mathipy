@@ -30,6 +30,12 @@ _abbreviation_letters = re.compile(r"(?<![A-Za-z])(?:[ap]\.\s?m\.?|i\.\s?e\.|e\.
                                    r"|(?<=\d)\s?[ap]m\b", re.I)
 _label_candidate = re.compile(r"(?<![\w.])([A-E])[.)](?=\s|$)")
 _times_x = re.compile(r"(?<=\d)\s*[xX](?=\s*\d)")  # "3 x 4" is a product, not a variable
+_unit_letter = re.compile(
+    rf"(?<=\d)\s?[mghlsL](?![{_letter_edge}])(?!\s*(?:[{_math_operators}]|-(?![A-Za-z])))")
+_spaced_unit_letter = re.compile(
+    rf"(?<=\d)\s[mghlsL](?![{_letter_edge}])(?!\s*(?:[{_math_operators}]|-(?![A-Za-z])))")
+_algebra_cue = re.compile(
+    r"\b(?:let|represents?|expression|equation|variable|solve|simplify|evaluate|factor)\b", re.I)
 
 _latex_patterns = [
     re.compile(r"\$\$[\s\S]*?\$\$"),
@@ -68,10 +74,16 @@ def extract_numbers(text: str) -> list[float]:
 
 
 def extract_variables(text: str) -> list[str]:
-    """Extract single-letter variable names (e.g., x, y, n) from text."""
+    """Extract single-letter variable names (e.g., x, y, n) from text.
+
+    A unit letter after a number ("4.5 m", "500g") is not a variable. In text with
+    an algebra cue (let, represents, expression, equation, solve, ...), a letter
+    written against its number ("7h") is a coefficient's variable, and only a
+    letter set apart by a space is read as a unit."""
     text = _option_value_run.sub(" ", (text or "").replace("−", "-"))
     text = _abbreviation_letters.sub(" ", text)
     text = _times_x.sub(" ", text)
+    text = (_spaced_unit_letter if _algebra_cue.search(text) else _unit_letter).sub(" ", text)
     upper = [m.group() for m in _upper_candidate.finditer(text)
              if not _option_label.match(text, m.start())
              and not _article.match(text, m.start())
@@ -160,7 +172,7 @@ def normalize_math_text(text: str) -> str:
         normalized = pattern.sub(" MATH ", normalized)
     normalized = _latex_command_pattern.sub(" MATH ", normalized)
     normalized = strip_option_labels(normalized)
-    normalized = re.sub(r"[+\-−×*·÷/=<>≤≥≈^]", " ", normalized)
+    normalized = re.sub(r"[+\-−×*·÷=<>≤≥≈^]|(?<!\d)/|/(?!\d)", " ", normalized)
     normalized = re.sub(r"\s+", " ", normalized).strip()
     return normalized
 

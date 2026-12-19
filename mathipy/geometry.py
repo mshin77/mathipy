@@ -79,7 +79,7 @@ _empty = {
     "shape_circle": 0, "shape_ellipse": 0,
     "shape_filled_count": 0, "shape_outline_count": 0,
     "shape_mean_fill_ratio": 0.0, "shape_partition_count": 0,
-    "shape_shaded_partition_count": 0,
+    "shape_shaded_partition_count": 0, "shape_image_pixels": 0,
 }
 
 _FILL_THRESHOLD = 0.5
@@ -93,17 +93,21 @@ _GRIDLINE_SHARE = 0.6
 
 _LATTICE_TOL = 0.25
 
+_STROKE_SHARE = 0.1
+
+_STROKE_ELONGATION = 4
+
 _POLYGON_NAMES = {5: "shape_polygon_pentagon", 6: "shape_polygon_hexagon",
                   7: "shape_polygon_heptagon", 8: "shape_polygon_octagon"}
 
 _QUAD_ANCESTORS = {
     "shape_quad_square": ["shape_quad_rectangle", "shape_quad_rhombus",
                           "shape_quad_parallelogram", "shape_quad_trapezoid",
-                          "shape_quad_quadrilateral"],
+                          "shape_quad_kite", "shape_quad_quadrilateral"],
     "shape_quad_rectangle": ["shape_quad_parallelogram", "shape_quad_trapezoid",
                              "shape_quad_quadrilateral"],
     "shape_quad_rhombus": ["shape_quad_parallelogram", "shape_quad_trapezoid",
-                           "shape_quad_quadrilateral"],
+                           "shape_quad_kite", "shape_quad_quadrilateral"],
     "shape_quad_parallelogram": ["shape_quad_trapezoid", "shape_quad_quadrilateral"],
     "shape_quad_trapezoid": ["shape_quad_quadrilateral"],
     "shape_quad_kite": ["shape_quad_quadrilateral"],
@@ -112,7 +116,11 @@ _QUAD_ANCESTORS = {
 
 
 def _resize_to_work_scale(gray: np.ndarray) -> np.ndarray:
-    """Cap the working resolution so an area threshold means one thing."""
+    """Cap the working resolution so an area threshold means one thing.
+
+    Only images larger than ``_WORK_SCALE`` are downscaled; smaller ones keep
+    their native size, so shape counts still depend on the native resolution.
+    ``classify_shapes`` reports that size as ``shape_image_pixels``."""
     h, w = gray.shape[:2]
     longest = max(h, w)
     if longest <= _WORK_SCALE:
@@ -332,15 +340,25 @@ def _shaded_regions(binary: np.ndarray, contour: np.ndarray, min_area: float) ->
     k = max(3, int(0.04 * min(w, h)) | 1)
     blobs = cv2.morphologyEx(inside, cv2.MORPH_OPEN,
                              cv2.getStructuringElement(cv2.MORPH_RECT, (k, k)))
-    count, _, stats, _ = cv2.connectedComponentsWithStats(blobs, connectivity=4)
+    count, labels, stats, _ = cv2.connectedComponentsWithStats(blobs, connectivity=4)
     interior = max(1, int(np.count_nonzero(mask)))
-    return sum(1 for i in range(1, count)
-               if min_area <= stats[i, cv2.CC_STAT_AREA]
-               < _OWN_INTERIOR_SHARE * interior)
+    distance = cv2.distanceTransform(blobs, cv2.DIST_L2, 3)
+    half_width = np.zeros(count)
+    np.maximum.at(half_width, labels.ravel(), distance.ravel())
+    thickness = 2 * half_width[1:]
+    length = np.maximum(stats[1:, cv2.CC_STAT_WIDTH], stats[1:, cv2.CC_STAT_HEIGHT])
+    area = stats[1:, cv2.CC_STAT_AREA]
+    stroke = ((thickness < _STROKE_SHARE * min(w, h))
+              & (length >= _STROKE_ELONGATION * thickness))
+    solid = (area >= min_area) & (area < _OWN_INTERIOR_SHARE * interior)
+    return int(np.count_nonzero(solid & ~stroke))
 
 
 def classify_shapes(image_source: str | Path | np.ndarray) -> dict[str, int]:
-    """Counts of geometric shape subtypes found via contour analysis."""
+    """Counts of geometric shape subtypes found via contour analysis.
+
+    The counts depend on the image's native resolution, which is returned as
+    ``shape_image_pixels`` (width times height before any resizing)."""
     if not cv2_available:
         return dict(_empty)
 
@@ -352,17 +370,19 @@ def classify_shapes(image_source: str | Path | np.ndarray) -> dict[str, int]:
         return dict(_empty)
 
     gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY) if len(image.shape) == 3 else image
+    image_pixels = gray.shape[0] * gray.shape[1]
     gray = _resize_to_work_scale(gray)
     _, binary = cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY_INV | cv2.THRESH_OTSU)
     contours, hierarchy = cv2.findContours(binary, cv2.RETR_TREE,
                                            cv2.CHAIN_APPROX_SIMPLE)
     if hierarchy is None:
-        return dict(_empty)
+        return dict(_empty) | {"shape_image_pixels": image_pixels}
     hierarchy = hierarchy[0]
     areas = [cv2.contourArea(c) for c in contours]
     min_area = _min_area(gray)
 
     counts = dict(_empty)
+    counts["shape_image_pixels"] = image_pixels
     holes = collections.Counter()
     for index in range(len(contours)):
         parent = hierarchy[index][3]

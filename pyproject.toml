@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mathipy"
-version = "0.4.18"
+version = "0.4.19"
 description = "Multimodal item feature extraction for K-12 math assessment"
 readme = "README.md"
 license = "MIT"
@@ -27,25 +27,25 @@ classifiers = [
 ]
 
 dependencies = [
-    "numpy>=1.20.0",
+    "numpy>=1.20.0,<3",
 ]
 
 [project.optional-dependencies]
 nlp = [
-    "textstat>=0.7.0",
-    "nltk>=3.8.0",
+    "textstat>=0.7.0,<0.8",
+    "nltk>=3.8.0,<4",
 ]
 vision = [
-    "pillow>=9.0.0",
-    "opencv-python-headless>=4.5.0",
+    "pillow>=9.0.0,<13",
+    "opencv-python-headless>=4.5.0,<6",
 ]
 ocr = [
-    "httpx>=0.24.0",
-    "anthropic>=1.0.0",
+    "httpx>=0.24.0,<1",
+    "anthropic>=1.0.0,<3",
 ]
 documents = [
-    "python-docx>=0.8.0",
-    "pdfplumber>=0.7.0",
+    "python-docx>=0.8.0,<2",
+    "pdfplumber>=0.7.0,<0.12",
 ]
 all = [
     "mathipy[nlp,vision,ocr,documents]",
