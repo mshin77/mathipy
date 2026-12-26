@@ -28,6 +28,9 @@ _article = re.compile(r"A\s+[a-z]")
 # Letters of a.m./p.m., i.e., e.g. are not variables.
 _abbreviation_letters = re.compile(r"(?<![A-Za-z])(?:[ap]\.\s?m\.?|i\.\s?e\.|e\.\s?g\.)"
                                    r"|(?<=\d)\s?[ap]m\b", re.I)
+_part_list = re.compile(r"(?:^|\s)\(?a[.)]\s")
+_part_label = re.compile(rf"(?:^|(?<=[^\s{_math_operators}-]))\s*(?:(?<=\s)|^)\(?[a-h][.)](?=\s)")
+_optional_plural = re.compile(r"(?<=[a-z]{2})\(e?s\)")
 _label_candidate = re.compile(r"(?<![\w.])([A-E])[.)](?=\s|$)")
 _times_x = re.compile(r"(?<=\d)\s*[xX](?=\s*\d)")  # "3 x 4" is a product, not a variable
 _unit_letter = re.compile(
@@ -81,7 +84,8 @@ def extract_variables(text: str) -> list[str]:
     written against its number ("7h") is a coefficient's variable, and only a
     letter set apart by a space is read as a unit."""
     text = _option_value_run.sub(" ", (text or "").replace("−", "-"))
-    text = _abbreviation_letters.sub(" ", text)
+    text = _optional_plural.sub("", _abbreviation_letters.sub(" ", text))
+    text = _part_label.sub(" ", text) if _part_list.search(text) else text
     text = _times_x.sub(" ", text)
     text = (_spaced_unit_letter if _algebra_cue.search(text) else _unit_letter).sub(" ", text)
     upper = [m.group() for m in _upper_candidate.finditer(text)

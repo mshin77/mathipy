@@ -1,3 +1,8 @@
+# mathipy 0.4.20
+
+- Fixes counts of numbers, labels, comparisons, connectives, negation, and pronouns.
+- Fixes sentence splitting and reports lexical diversity as missing for text without words.
+
 # mathipy 0.4.19
 
 - Fixes readability and text-feature counts and renames the partitive feature to part-whole.

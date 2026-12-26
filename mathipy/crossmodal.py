@@ -38,14 +38,19 @@ _not_a_series = ("answer", "question", "step", "figure", "table", "graph",
                  "compare", "round", "count", "give", "list", "name", "place",
                  "select", "choose", "mark", "label", "complete", "there", "each",
                  "what", "which", "how", "the", "this", "that", "these", "those",
-                 "problem", "lesson", "unit", "chapter", "exercise", "day", "week", "level")
+                 "yes", "true", "false", "problem", "lesson", "unit", "chapter", "exercise", "day", "week", "level")
+
+_numbered_elements = ("Angle", "Bag", "Bar", "Box", "Bucket", "Card", "Circle", "Column", "Container", "Cube",
+                      "Design", "Group", "Highway", "Jar", "Line", "Pair", "Pattern", "Picture", "Point", "Region", "Route",
+                      "Row", "Sequence", "Shape", "Spinner", "Square", "Team", "Term", "Town", "Tree", "Triangle", "Way")
 
 _label_ref = re.compile(
     r"\b(?i:" + "|".join(_label_elements) + r")\s+[A-Z]{1,4}\b"
     r"|\b(?i:the|each|every|this|that)\s+(?:\w+\s+){0,2}(?i:"
     + "|".join(_display_parts) + r")\b"
     r"|\b(?i:" + "|".join(_marked_elements) + r")\b"
-    r"|\b(?!(?i:" + "|".join(_not_a_series) + r")\b)[A-Z][a-z]{2,}\s+(?:[A-Z]\b|\d\b)")
+    r"|\b(?!(?i:" + "|".join(_not_a_series) + r")\b)[A-Z][a-z]{2,}[ \t]+[A-Z]\b(?!\))"
+    r"|\b(?:" + "|".join(_numbered_elements) + r")s?[ \t]+\d{1,2}\b(?![.,/:]\d)")
 
 
 def deictic_features(text: str) -> dict[str, int]:

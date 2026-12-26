@@ -29,7 +29,8 @@ _article_fraction = re.compile(
 _article_context = re.compile(
     r"\s+of\b|\s+(?:and|or)\s+an?[\s-]+(?:" + "|".join(_word_denominators) + r")\b",
     re.IGNORECASE)
-_mixed_number = re.compile(r"\band\s+$", re.IGNORECASE)
+_mixed_number = re.compile(r"(?:\d|\b(?:" + "|".join(_word_numerators) + r"))\s+and\s+$", re.IGNORECASE)
+_joined_half = re.compile(r"\band\s+$", re.IGNORECASE)
 _bare_half = re.compile(r"\bhalf\b(?!\s+past\b)", re.IGNORECASE)
 _slash_date = re.compile(r"\b(?:on|until|through|since|dated?)\s+((?:1[0-2]|0?[1-9])\s*/\s*(?:3[01]|[12]\d|0?[1-9]))\b(?!\s+of\b)", re.IGNORECASE)
 
@@ -53,7 +54,8 @@ def _word_pairs(text: str) -> list[tuple[int, int]]:
             continue
         pairs.append((n, d))
     pairs += [(1, _word_denominators[m.group(1).lower()]) for m in _article_fraction.finditer(text)
-              if _article_context.match(text, m.end()) or _mixed_number.search(text[:m.start()])]
+              if _article_context.match(text, m.end()) or _mixed_number.search(text[:m.start()])
+              or (m.group(1).lower() == "half" and _joined_half.search(text[:m.start()]))]
     unpaired = _article_fraction.sub(" ", _word_fraction.sub(" ", text))
     pairs += [(1, 2)] * len(_bare_half.findall(unpaired))
     return pairs

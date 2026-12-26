@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import re
 from collections.abc import Sequence
 from typing import Any
@@ -19,7 +20,7 @@ connectives = {
                     "whenever", "otherwise", "unless", "if", "then"],
     "adversative": ["on the other hand", "even though", "however", "although",
                     "nevertheless", "whereas", "instead", "yet", "but"],
-    "clarifying": ["for example", "for instance", "in other words", "that is",
+    "clarifying": ["for example", "for instance", "in other words",
                    "specifically", "namely"],
 }
 
@@ -60,7 +61,7 @@ def split_sentences(text: str) -> list[str]:
     for _, end in option_label_spans(text):
         text = text[:end - 1] + ("\x00" if text[end - 1] == "." else text[end - 1]) + text[end:]
     parts = [p.strip().replace("\x00", ".")
-             for p in re.split(r"(?<=[.!?])\s+", text) if p.strip()]
+             for p in re.split(r"(?<=[.!?])\s+|(?<=[a-z0-9)%][.!?])(?=[A-Z][a-z])", text) if p.strip()]
     merged: list[str] = []
     for previous, part in zip([""] + parts, parts):
         tail = previous.rstrip(".").rsplit(None, 1)
@@ -75,6 +76,10 @@ def split_sentences(text: str) -> list[str]:
         merged.append(part)
     return merged
 
+
+_that_is = re.compile(r"(?:^|[,;:.(–—-])\s*that is,", re.I)
+_yes_no_choice = re.compile(r"\byes\b(?:\s|[()\[\].,/]|\b(?:or|[bo])\b)*\bno\b", re.I)
+_roman_label = re.compile(r"\b(?:Region|Sequence|Method|Type|Part|Quadrant|Level|Group|Set)\s+I\b")
 
 _word_re = re.compile(r"[a-z]+'?[a-z]*|\d+(?:[./]\d+)*")
 
@@ -105,6 +110,7 @@ def connective_density(text: str) -> dict[str, Any]:
             hits += len(re.findall(pattern, remaining))
             remaining = re.sub(pattern, " ", remaining)
         counts[category] = hits
+    counts["clarifying"] += len(_that_is.findall(text))
     counts["temporal"] += len(_sequence_openers.findall(text))
     total = sum(counts.values())
     return {
@@ -126,10 +132,12 @@ def lexical_overlap(units: Sequence[str]) -> dict[str, float]:
 
 
 def lexical_diversity(text: str, window: int = 10) -> dict[str, float]:
-    """Moving-average type-token ratio (MATTR; Covington and McFall, 2010)."""
+    """Moving-average type-token ratio (MATTR; Covington and McFall, 2010).
+
+    NaN when the text has no words."""
     tokens = [w for w in _words(text) if not w[0].isdigit()]
     if not tokens:
-        return {"lexical_diversity": 0.0, "token_count": 0}
+        return {"lexical_diversity": math.nan, "token_count": 0}
     size = min(window, len(tokens))
     ratios = [len(set(tokens[i:i + size])) / size
               for i in range(len(tokens) - size + 1)]
@@ -142,7 +150,7 @@ def pronoun_density(text: str) -> dict[str, float]:
     tokens = _words(text)
     if not tokens:
         return {"pronoun_per_100w": 0.0, "pronoun_count": 0}
-    hits = sum(1 for w in tokens if w in pronouns)
+    hits = sum(1 for w in _words(_roman_label.sub(" ", text)) if w in pronouns)
     return {"pronoun_per_100w": round(100 * hits / len(tokens), 3),
             "pronoun_count": hits}
 
@@ -152,7 +160,7 @@ def negation_density(text: str) -> dict[str, float]:
     tokens = _words(text)
     if not tokens:
         return {"negation_per_100w": 0.0, "negation_count": 0}
-    hits = sum(1 for w in tokens if w in negations)
+    hits = sum(1 for w in _words(_yes_no_choice.sub(" ", text)) if w in negations)
     return {"negation_per_100w": round(100 * hits / len(tokens), 3),
             "negation_count": hits}
 

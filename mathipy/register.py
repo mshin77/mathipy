@@ -23,11 +23,11 @@ ordinal_words = ["first", "second", "third", "fourth", "fifth", "sixth", "sevent
 fraction_words = ["half", "halves", "third", "fourth", "quarter", "fifth",
                   "sixth", "seventh", "eighth", "ninth", "tenth", "twelfth", "hundredth"]
 
-polysemous_words = ["table", "mean", "product", "power", "base", "root", "plane", "right",
+polysemous_words = ["mean", "product", "power", "base", "root", "plane", "right",
             "odd", "even", "volume", "face", "degree", "times", "difference",
             "expression", "operation", "rational", "irrational", "natural", "real",
             "positive", "negative", "order", "range", "mode", "factor", "term",
-            "prime", "point", "line", "set", "value", "figure", "solution"]
+            "prime", "point", "line", "set", "value", "solution"]
 
 _comparatives = ["less", "fewer", "more", "greater", "smaller", "larger",
                  "shorter", "longer", "taller", "heavier", "lighter",
@@ -39,8 +39,12 @@ _comparison = re.compile(
 _comparison_question = re.compile(
     r"\bhow\s+(?:many|much)\s+(?:" + "|".join(_comparatives) + r")\b", re.I)
 
+_comparison_both = re.compile(
+    r"\bhow\s+(?:many|much)\s+(?:" + "|".join(_comparatives) + r")\b(?:\s+\w+){0,3}?\s+than\b", re.I)
+
 _multiplicative = re.compile(
-    r"\b(?:\d+(?:\.\d+)?|" + "|".join(number_words) + r"|several|many)\s+times\b"
+    r"\b(?:\d+(?:\.\d+)?|" + "|".join(number_words) + r"|several|many)\s+times\s+(?=(?:as|the|an?|that|what|larger|greater|smaller|longer"
+    r"|shorter|more|less|heavier|taller|faster|older|\d+(?:\.\d+)?|[b-z])\b)"
     r"|\btimes\s+as\s+\w+\b"
     r"|\btimes\s+(?:larger|greater|smaller|longer|shorter|more|less)\b"
     r"|\b(?:twice|double|triple|quadruple|half)\s+(?:as|the|that)\b", re.I)
@@ -79,6 +83,8 @@ _distribution = re.compile(
     r"(?<!\bfor )\b(?:each|every)\s+(?:\w+\s+){0,4}?"
     r"(?:has|have|gets|costs?|holds?|contains?|weighs?|receives?|is|are)\b"
     r"|\bin\s+(?:each|every)\b", re.I)
+_instruction_each = re.compile(
+    r"\bfor each (?=(?:statement|expression|question|part|answer|reason|sentence|equation|item|problem)\b)", re.I)
 _time_second = re.compile(
     r"\b(?:\d+(?:\.\d+)?|per|" + "|".join(number_words) + r")\s+second\b|\bsecond\s+per\b")
 _ordinal_suffix = re.compile(r"\b\d+(?:st|nd|rd|th)\b", re.I)
@@ -126,13 +132,14 @@ def relational_features(text: str) -> dict[str, int]:
     comparison with no question in the text, or whose subject is asked for too, is
     not counted."""
     text = text or ""
-    hits = consume_phrases(text, [t for terms in relational_terms.values() for t in terms])
+    hits = consume_phrases(_instruction_each.sub(" ", text), [t for terms in relational_terms.values() for t in terms])
     counts = {f"rel_{name}": sum(hits.get(t, 0) for t in terms)
               for name, terms in relational_terms.items()}
     counts["rel_part_whole"] = len(_part_whole.findall(text))
     counts["rel_distribution"] = len(_distribution.findall(text))
     counts["rel_comparison"] = (len(_comparison.findall(text))
-                                + len(_comparison_question.findall(text)))
+                                + len(_comparison_question.findall(text))
+                                - len(_comparison_both.findall(text)))
     counts["rel_multiplicative"] = len(_multiplicative.findall(text))
     counts["rel_division"] = len(_division.findall(text))
     sentences = [s for line in text.splitlines() for s in split_sentences(line)]
@@ -154,7 +161,7 @@ def relational_features(text: str) -> dict[str, int]:
 
 
 def number_features(text: str) -> dict[str, int]:
-    """Numbers split by what they do: count, index, name a part, or identify (Woodin et al., 2024)."""
+    """Numbers split by what they do: count, index, name a part, or identify (Woodin & Winter, 2024)."""
     text = text or ""
     lowered = text.lower()
 

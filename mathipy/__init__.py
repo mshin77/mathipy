@@ -1,6 +1,6 @@
 """mathipy - Multimodal item feature extraction for K-12 math assessment."""
 
-__version__ = "0.4.19"
+__version__ = "0.4.20"
 __author__ = "Mikyung Shin"
 __email__ = "shin.mikyung@gmail.com"
 

@@ -35,8 +35,15 @@ _inch_pair_re = re.compile(
 _decimal_notation = re.compile(r"(?<![\w.])\d*\.\d+")
 _option_bracket = re.compile(r"\(([A-E])\)")
 _verb_terms = {"add", "subtract", "multiply", "divide", "solve", "simplify", "factor",
-               "measure", "convert", "differentiate", "integrate", "graph"}
+               "measure", "convert", "differentiate", "integrate", "graph",
+               "estimate", "round", "reflect", "rotate", "translate", "intersect"}
 _no_plural = {"mean", "data", "per", "for every", "elapsed"}
+_other_forms = {
+    "vertices": "vertex", "axes": "axis", "radii": "radius", "rhombi": "rhombus",
+    "formulae": "formula", "matrices": "matrix", "randomly": "random",
+    "scatter plot": "scatterplot", "scatter plots": "scatterplot",
+    "box-and-whisker plot": "box plot", "box-and-whisker plots": "box plot",
+}
 _mean_verb = re.compile(r"\b(?:do|does|did|will|would|could|can|might|may)"
                         r"(?:\s+(?:this|that|it|these|those|he|she|they))?\s+mean\b")
 _even_adverb = re.compile(r"(?<!\bis )(?<!\bare )(?<!\bbe )\beven\b(?!\s+(?:numbers?|integers?)\b)")
@@ -150,11 +157,18 @@ class MathContentAnalyzer:
                 "add", "subtract", "multiply", "divide", "sum", "difference",
                 "product", "quotient", "remainder", "factor", "multiple",
                 "even", "odd", "prime", "composite", "digit", "place value",
+                "whole number", "integer", "rational number", "irrational", "real number",
+                "absolute value", "square root", "scientific notation", "number line",
+                "number sentence", "round", "estimate", "addition", "subtraction",
+                "multiplication", "division", "divisible", "divisor",
             },
             "algebra": {
                 "variable", "coefficient", "term", "expression", "equation",
                 "inequality", "solve", "simplify", "factor", "polynomial",
                 "linear", "quadratic", "function", "slope", "intercept",
+                "exponent", "pattern", "sequence", "formula", "parabola", "logarithm", "vector",
+                "matrix", "coordinate", "ordered pair", "xy-plane", "axis", "x-axis", "y-axis",
+                "quadrant",
             },
             "geometry": {
                 "point", "line", "ray", "segment", "angle", "triangle",
@@ -163,11 +177,21 @@ class MathContentAnalyzer:
                 "symmetry", "symmetric", "line of symmetry", "transformation",
                 "rotation", "reflection", "translation", "dilation",
                 "similar figure", "similar triangle", "scale drawing",
+                "scale model", "similar", "trapezoid", "parallelogram", "rhombus",
+                "quadrilateral", "pentagon", "hexagon", "octagon", "cube", "prism", "pyramid",
+                "cylinder", "cone", "sphere", "sector", "solid", "cross section", "vertex",
+                "edge", "face", "base", "diagonal", "radius", "diameter", "circumference",
+                "arc", "chord", "midpoint", "endpoint", "bisector", "hypotenuse", "isosceles",
+                "equilateral", "scalene", "acute", "obtuse", "adjacent", "complementary",
+                "supplementary", "theorem", "reflect", "rotate", "translate", "intersect",
+                "intersection", "sine", "cosine",
             },
             "statistics": {
                 "mean", "median", "mode", "range", "data", "graph", "chart",
                 "probability", "outcome", "sample", "population", "distribution",
                 "standard deviation", "variance", "correlation",
+                "average", "random", "quartile", "percentile", "permutation", "frequency",
+                "pictograph", "histogram", "scatterplot", "box plot", "stem-and-leaf plot",
             },
             "calculus": {
                 "derivative", "integral", "differentiate", "integrate",
@@ -179,6 +203,7 @@ class MathContentAnalyzer:
                 "fraction", "numerator", "denominator", "mixed number",
                 "improper", "equivalent", "simplify", "common denominator",
                 "decimal", "percent", "ratio", "proportion",
+                "tenth", "hundredth", "thousandth",
             },
             "measurement": {
                 "measure", "capacity", "weight", "mass", "temperature",
@@ -189,6 +214,7 @@ class MathContentAnalyzer:
                 "ounce", "pound", "ton", "cup", "pint", "quart", "gallon",
                 "second", "minute", "hour", "day", "week", "month", "year",
                 "degree", "elapsed", "ruler", "clock", "thermometer",
+                "length", "width", "height", "dimension", "protractor",
             },
             "ratio_proportion": {
                 "ratio", "rate", "unit rate", "proportion", "proportional",
@@ -206,6 +232,7 @@ class MathContentAnalyzer:
             for form in (inflections(term) if term in _verb_terms
                          else {term} if term in _no_plural else {term, plural(term)})
         }
+        self._form_to_term.update(_other_forms)
 
     def analyze(self, text: str) -> dict[str, Any]:
         """Analyze math content in the given text.
